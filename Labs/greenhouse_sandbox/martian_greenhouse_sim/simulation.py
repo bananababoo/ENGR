@@ -42,6 +42,8 @@ import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Type
+import pandas as pd
+import numpy as np
 
 from .actuators import VirtualActuators
 from .constants import (
@@ -733,5 +735,7 @@ def load_student_hardware(
 
 if __name__ == "__main__":
     print("Running 30-sol Martian greenhouse stress test (stub controller)...")
-    result = run_simulation(days=30, seed=DEFAULT_SEED)
+    controller = StudentPIDController()
+    result = run_simulation(days=30, controller=controller, seed=DEFAULT_SEED)
+    pd.DataFrame(result.data).to_csv("sim_log.csv", index=False)
     print(result.summary())

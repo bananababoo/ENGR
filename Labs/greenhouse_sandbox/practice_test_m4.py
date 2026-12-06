@@ -27,6 +27,7 @@ with only what the sandbox needs. Run it from the folder that contains your
 """
 
 import sys
+import pandas as pd
 import unittest
 from pathlib import Path
 
@@ -86,13 +87,19 @@ def _load_hardware() -> Hardware:
 
 def _run_with_student() -> SimulationResult:
     """Run the 30-sol practice mission with your controller and hardware."""
-    return run_simulation(
+    Controller = _load_controller()
+
+    result =  run_simulation(
         days=DAYS,
         seed=PRACTICE_SEED,
-        controller_cls=_load_controller(),
+        controller_cls=Controller,
         hardware=_load_hardware(),
         sensor_overrides=MISSION_FAULTS,
     )
+    pd.DataFrame(Controller.data).to_csv("controller_log_m4.csv", index=False)
+    return result
+    
+    
 
 
 class TestHardware(unittest.TestCase):
@@ -190,6 +197,7 @@ class TestDesignProject(unittest.TestCase):
     def test_60_co2_in_range(self):
         """CO2 must be in [800, 1000] ppm at least 65 % of the time."""
         result = self._result_cached()
+        print("result.co2_in_range_fraction: ", result.co2_in_range_fraction)
         self.assertGreaterEqual(
             result.co2_in_range_fraction,
             0.65,

@@ -31,13 +31,31 @@ def control_co2(readings, setpoints, dt: float, state: dict) -> float:
     float
         CO2 valve opening percent, from 0 to 100.
     """
-    co2_reading = 0.0
-    
-    if(abs(readings.co2_ppm_primary - readings.co2_ppm_backup) > 200):
-        co2_reading = readings.co2_ppm_backup
+    p = readings.co2_ppm_primary
+    b = readings.co2_ppm_backup
+
+    if state.get("co2_p_last") == p:
+        state["co2_p_stale"] = (state.get("co2_p_stale", 0) + 1)
     else:
-        co2_reading = (readings.co2_ppm_primary + readings.co2_ppm_backup) / 2.0
-    
-    error = setpoints.co2_ppm - co2_reading
-    
-    return _clamp(error * k_p, 0.0, 100.0)
+        state["co2_p_stale"] = 0
+    state["co2_p_last"] = p
+
+    if state.get("co2_b_last") == b:
+        state["co2_b_stale"] = (state.get("co2_b_stale", 0) + 1)
+    else:
+        state["co2_b_stale"] = 0
+    state["co2_b_last"] = b
+
+    p_ok = state["co2_p_stale"] < 3
+    b_ok = state["co2_b_stale"] < 3
+
+    if p_ok and b_ok and abs(p - b) > 200:
+        co2 = min(p, b) #when who knows what is going on, trust the lower one
+    elif p_ok and b_ok:
+        co2 = 0.5 * (p + b)
+    elif p_ok:
+        co2 = p
+    else:
+        co2 = b
+
+    return _clamp((setpoints.co2_ppm - co2) * k_p, 0.0, 100.0)

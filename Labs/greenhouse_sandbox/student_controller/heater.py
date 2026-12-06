@@ -5,9 +5,9 @@ Owner: Oliver
 
 from .helpers import _clamp
 
-k_p = 0.1
-k_i = 0.01
-k_w = 0.0 # Integral Windup Term
+k_p = 2
+k_i = 4
+k_w = 0.1 # Integral Windup Term
 
 total_error = 0.0
 

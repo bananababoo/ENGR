@@ -10,6 +10,7 @@ from .main import control_all
 
 
 class GreenhouseController:
+    data = []
     """Adapter the simulator builds once and then calls every tick.
 
     It holds one plain dictionary of memory (self._state) and passes each
@@ -20,4 +21,5 @@ class GreenhouseController:
         self._state = {}
 
     def update(self, readings, setpoints, dt_seconds):
+        self.data.append((readings))
         return control_all(readings, setpoints, dt_seconds, self._state)

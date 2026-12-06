@@ -47,7 +47,6 @@ team.
 
 from dataclasses import dataclass
 
-
 @dataclass
 class SensorReadings:
     """Bundle of all virtual sensor readings for one simulation tick."""
@@ -82,6 +81,8 @@ class ActuatorCommands:
 
 
 class StudentPIDController:
+    data: list[SensorReadings] = []
+
     """
     Student controller class.  Replace the body of ``update()`` with your
     PID control logic.
