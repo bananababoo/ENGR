@@ -5,7 +5,7 @@ Owner: Evan
 
 from .helpers import _clamp
 
-k_p = 0.1
+k_p = 0.05
 
 def control_co2(readings, setpoints, dt: float, state: dict) -> float:
     """Return the CO2 valve opening for this tick, a number in [0, 100].
@@ -49,10 +49,8 @@ def control_co2(readings, setpoints, dt: float, state: dict) -> float:
     p_ok = state["co2_p_stale"] < 3
     b_ok = state["co2_b_stale"] < 3
 
-    if p_ok and b_ok and abs(p - b) > 200:
-        co2 = min(p, b) #when who knows what is going on, trust the lower one
-    elif p_ok and b_ok:
-        co2 = 0.5 * (p + b)
+    if p_ok and b_ok and abs(p - b) > 200 and "co2_last" in state:
+        co2 = p if abs(p - state["co2_last"]) <= abs(b - state["co2_last"]) else b
     elif p_ok:
         co2 = p
     else:
