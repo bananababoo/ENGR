@@ -5,9 +5,9 @@ Owner: Oliver
 
 from .helpers import _clamp
 
-k_p = 2
-k_i = 4
-k_w = 0.1 # Integral Windup Term
+k_p = 18.1
+k_i = 0.008
+k_w = 0.035 # Integral Windup Term
 
 total_error = 0.0
 
@@ -59,10 +59,7 @@ def control_heater(readings, setpoints, dt, state) -> float:
     
     saturation_error = output - raw
     
-    state["total_error"] = total_error + error * dt + saturation_error * (k_w/k_i) * dt
+    state["total_error"] = total_error + error * dt  + saturation_error * (k_w/k_i) * dt
     
-
-    if(readings.temperature_c > setpoints.temperature_c * 0.99 ):
-        output = 0.0
 
     return output
